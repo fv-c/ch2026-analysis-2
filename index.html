@@ -14,8 +14,13 @@
   <link rel="stylesheet" href="plugin/highlight/monokai.css">
 
   <style>
-    .small { font-size: 0.7em; }
-    .formula { font-size: 0.9em; }
+    .small {
+      font-size: 0.7em;
+    }
+
+    .formula {
+      font-size: 0.9em;
+    }
   </style>
 </head>
 
@@ -92,6 +97,32 @@
           <p class="formula">\[D_{norm}=\frac{D_{raw}}{\binom{n}{2}},\qquad \binom{n}{2}=\frac{n(n-1)}{2}\]</p>
         </section>
         <section>
+          <p>Let's try</p>
+          <img src="img/test-didactic-1.png" alt="">
+        </section>
+        <section>
+          <p class="formula">\[[0, 0, 1, 2, 2, 0]
+            [0, 0, 1, 2, 2, 0]
+            [0, 1, 0, 1, 0, 1]
+            [0, 0, 1, 2, 2, 0]\]</p>
+          <p>applying weights</p>
+          <p class="formula">\[[1.416, 1.4166, 3.166, 1.416]\]</p>
+        </section>
+
+        <section>
+          <p>Again</p>
+          <img src="img/test-didactic-2-1.png" alt="">
+        </section>
+        <section>
+          <p class="formula">\[[0, 0, 1, 2, 2, 0]
+[0, 1, 2, 1, 2, 0]
+[0, 1, 2, 1, 1, 1]
+[0, 0, 1, 2, 2, 0]\]</p>
+          <p>applying weights</p>
+          <p class="formula">\[[1.416, 2.083, 2.583, 1.416]\]</p>
+        </section>
+
+        <section>
           <h3>Metric Weighting</h3>
           <p class="formula">\[w_m(bs)=\mathrm{floor}+(1-\mathrm{floor})\,bs^{\alpha}\]</p>
           <p>Code defaults: <code>floor=0.3</code>, <code>alpha=1..2</code></p>
@@ -128,7 +159,8 @@
         </section>
         <section>
           <h3>Temporal Smoothing</h3>
-          <p class="formula">\[\mathrm{smooth}(i)=\frac{\sum_j v_j\,dur_j}{\sum_j dur_j},\quad |onset_j-onset_i|\le window\]</p>
+          <p class="formula">\[\mathrm{smooth}(i)=\frac{\sum_j v_j\,dur_j}{\sum_j dur_j},\quad |onset_j-onset_i|\le
+            window\]</p>
           <p>Code uses <code>window_qn=4.0</code>.</p>
         </section>
         <section>
@@ -138,6 +170,10 @@
             <li>Lower panel: voice texture and register</li>
             <li>Upper panel: normalized dissonance/roughness curves</li>
           </ul>
+        </section>
+
+        <section>
+          <img src="img/lux-aeterna-plot.png" alt="">
         </section>
       </section>
 
