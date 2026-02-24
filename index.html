@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>Computational Music Analysis - test-IVRmidi</title>
+
+  <link rel="stylesheet" href="dist/reset.css">
+  <link rel="stylesheet" href="dist/reveal.css">
+  <link rel="stylesheet" href="dist/theme/white.css">
+  <link rel="stylesheet" href="css/personal.css">
+  <link rel="stylesheet" href="plugin/highlight/monokai.css">
+
+  <style>
+    .small { font-size: 0.7em; }
+    .formula { font-size: 0.9em; }
+  </style>
+</head>
+
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <section>
+        <img src="img/conservatorioLugano.png" width="150" style="margin-bottom: 10vh;" alt="Logo">
+        <h2>Computational Music Analysis</h2>
+        <hr style="border: 1px solid black;">
+        <p class="small">From MIDI to dissonance and roughness curves</p>
+        <p style="font-size: 0.3em; margin-top: 10vh;">test-IVRmidi | music analysis for composition students</p>
+      </section>
+
+      <section>
+        <section>
+          <h3>Project Pipeline</h3>
+          <img width="40" height="40" alt="" class="downArrow"
+            src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjwhRE9DVFlQRSBzdmcgIFBVQkxJQyAnLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4nICAnaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkJz48c3ZnIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDMyIDMyIiBoZWlnaHQ9IjMycHgiIGlkPSLQodC70L7QuV8xIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMycHgiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxwYXRoIGQ9Ik0yNC4yODUsMTEuMjg0TDE2LDE5LjU3MWwtOC4yODUtOC4yODhjLTAuMzk1LTAuMzk1LTEuMDM0LTAuMzk1LTEuNDI5LDAgIGMtMC4zOTQsMC4zOTUtMC4zOTQsMS4wMzUsMCwxLjQzbDguOTk5LDkuMDAybDAsMGwwLDBjMC4zOTQsMC4zOTUsMS4wMzQsMC4zOTUsMS40MjgsMGw4Ljk5OS05LjAwMiAgYzAuMzk0LTAuMzk1LDAuMzk0LTEuMDM2LDAtMS40MzFDMjUuMzE5LDEwLjg4OSwyNC42NzksMTAuODg5LDI0LjI4NSwxMS4yODR6IiBmaWxsPSIjMTIxMzEzIiBpZD0iRXhwYW5kX01vcmUiLz48Zy8+PGcvPjxnLz48Zy8+PGcvPjxnLz48L3N2Zz4=" />
+        </section>
+        <section>
+          <ol>
+            <li>MIDI/MusicXML parsing into <code>Event</code> objects</li>
+            <li>Vertical chord extraction at each onset</li>
+            <li>Didactic dissonance from interval vectors</li>
+            <li>Psychoacoustic roughness (Sethares)</li>
+            <li>Metric weighting + temporal smoothing + multi-voice piano roll</li>
+          </ol>
+        </section>
+      </section>
+
+      <section>
+        <section>
+          <h3>Analytical Unit and Time Model</h3>
+          <img width="40" height="40" alt="" class="downArrow"
+            src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjwhRE9DVFlQRSBzdmcgIFBVQkxJQyAnLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4nICAnaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkJz48c3ZnIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDMyIDMyIiBoZWlnaHQ9IjMycHgiIGlkPSLQodC70L7QuV8xIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMycHgiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxwYXRoIGQ9Ik0yNC4yODUsMTEuMjg0TDE2LDE5LjU3MWwtOC4yODUtOC4yODhjLTAuMzk1LTAuMzk1LTEuMDM0LTAuMzk1LTEuNDI5LDAgIGMtMC4zOTQsMC4zOTUtMC4zOTQsMS4wMzUsMCwxLjQzbDguOTk5LDkuMDAybDAsMGwwLDBjMC4zOTQsMC4zOTUsMS4wMzQsMC4zOTUsMS40MjgsMGw4Ljk5OS05LjAwMiAgYzAuMzk0LTAuMzk1LDAuMzk0LTEuMDM2LDAtMS40MzFDMjUuMzE5LDEwLjg4OSwyNC42NzksMTAuODg5LDI0LjI4NSwxMS4yODR6IiBmaWxsPSIjMTIxMzEzIiBpZD0iRXhwYW5kX01vcmUiLz48Zy8+PGcvPjxnLz48Zy8+PGcvPjxnLz48L3N2Zz4=" />
+        </section>
+        <section>
+          <h3>Event</h3>
+          <ul>
+            <li><code>is_rest</code>: silence vs sound</li>
+            <li><code>dur</code>: duration in quarter notes</li>
+            <li><code>pitches</code>: MIDI pitches (single note or chord)</li>
+            <li><code>beat_strength</code>: metrical salience from <code>music21</code></li>
+          </ul>
+        </section>
+        <section>
+          <h3>Onset-Based Duration</h3>
+          <p class="formula">\[\mathrm{dur}(i)=\mathrm{onset}(i+1)-\mathrm{onset}(i)\]</p>
+          <p class="small">The event models harmonic state from one attack to the next.</p>
+        </section>
+      </section>
+
+      <section>
+        <section>
+          <h3>Symbolic Dissonance Model</h3>
+          <img width="40" height="40" alt="" class="downArrow"
+            src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjwhRE9DVFlQRSBzdmcgIFBVQkxJQyAnLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4nICAnaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkJz48c3ZnIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDMyIDMyIiBoZWlnaHQ9IjMycHgiIGlkPSLQodC70L7QuV8xIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMycHgiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxwYXRoIGQ9Ik0yNC4yODUsMTEuMjg0TDE2LDE5LjU3MWwtOC4yODUtOC4yODhjLTAuMzk1LTAuMzk1LTEuMDM0LTAuMzk1LTEuNDI5LDAgIGMtMC4zOTQsMC4zOTUtMC4zOTQsMS4wMzUsMCwxLjQzbDguOTk5LDkuMDAybDAsMGwwLDBjMC4zOTQsMC4zOTUsMS4wMzQsMC4zOTUsMS40MjgsMGw4Ljk5OS05LjAwMiAgYzAuMzk0LTAuMzk1LDAuMzk0LTEuMDM2LDAtMS40MzFDMjUuMzE5LDEwLjg4OSwyNC42NzksMTAuODg5LDI0LjI4NSwxMS4yODR6IiBmaWxsPSIjMTIxMzEzIiBpZD0iRXhwYW5kX01vcmUiLz48Zy8+PGcvPjxnLz48Zy8+PGcvPjxnLz48L3N2Zz4=" />
+        </section>
+        <section>
+          <h3>Interval Vector (Pitch-Class Space)</h3>
+          <p class="formula">\[ic(a,b)=\min\left(|a-b|\bmod 12,\,12-(|a-b|\bmod 12)\right)\]</p>
+          <p class="formula">\[IV=[n(ic_1),n(ic_2),\ldots,n(ic_6)]\]</p>
+          <ul>
+            <li>Invariant to register and inversion</li>
+            <li>Captures structural interval content</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Weighted Dissonance</h3>
+          <p><code>[5.0, 3.5, 2.5, 2.0, 1.0, 4.0]</code></p>
+          <p class="formula">\[D_{raw}=\sum_k IV_k\,w_k\]</p>
+          <p class="formula">\[D_{norm}=\frac{D_{raw}}{\binom{n}{2}},\qquad \binom{n}{2}=\frac{n(n-1)}{2}\]</p>
+        </section>
+        <section>
+          <h3>Metric Weighting</h3>
+          <p class="formula">\[w_m(bs)=\mathrm{floor}+(1-\mathrm{floor})\,bs^{\alpha}\]</p>
+          <p>Code defaults: <code>floor=0.3</code>, <code>alpha=1..2</code></p>
+        </section>
+      </section>
+
+      <section>
+        <section>
+          <h3>Psychoacoustic Roughness</h3>
+          <img width="40" height="40" alt="" class="downArrow"
+            src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjwhRE9DVFlQRSBzdmcgIFBVQkxJQyAnLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4nICAnaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkJz48c3ZnIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDMyIDMyIiBoZWlnaHQ9IjMycHgiIGlkPSLQodC70L7QuV8xIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMycHgiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxwYXRoIGQ9Ik0yNC4yODUsMTEuMjg0TDE2LDE5LjU3MWwtOC4yODUtOC4yODhjLTAuMzk1LTAuMzk1LTEuMDM0LTAuMzk1LTEuNDI5LDAgIGMtMC4zOTQsMC4zOTUtMC4zOTQsMS4wMzUsMCwxLjQzbDguOTk5LDkuMDAybDAsMGwwLDBjMC4zOTQsMC4zOTUsMS4wMzQsMC4zOTUsMS40MjgsMGw4Ljk5OS05LjAwMiAgYzAuMzk0LTAuMzk1LDAuMzk0LTEuMDM2LDAtMS40MzFDMjUuMzE5LDEwLjg4OSwyNC42NzksMTAuODg5LDI0LjI4NSwxMS4yODR6IiBmaWxsPSIjMTIxMzEzIiBpZD0iRXhwYW5kX01vcmUiLz48Zy8+PGcvPjxnLz48Zy8+PGcvPjxnLz48L3N2Zz4=" />
+        </section>
+        <section>
+          <h3>Sethares Model</h3>
+          <p class="formula">\[f_k=kf_0,\qquad a_k=\frac{1}{k^{0.88}}\]</p>
+          <p class="formula">\[R_{ij}=a_i a_j\left(e^{-b_1 s\Delta f}-e^{-b_2 s\Delta f}\right)\]</p>
+          <p class="small">With <code>b_1=3.5</code>, <code>b_2=5.75</code>, summed over partial pairs.</p>
+        </section>
+        <section>
+          <h3>Why Two Models?</h3>
+          <ul>
+            <li><strong>Interval-vector dissonance:</strong> symbolic/theoretical readability</li>
+            <li><strong>Sethares roughness:</strong> spectral-perceptual sensitivity</li>
+          </ul>
+          <p>Together they distinguish structural and acoustic tension layers.</p>
+        </section>
+      </section>
+
+      <section>
+        <section>
+          <h3>Temporal and Visual Layers</h3>
+          <img width="40" height="40" alt="" class="downArrow"
+            src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjwhRE9DVFlQRSBzdmcgIFBVQkxJQyAnLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4nICAnaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkJz48c3ZnIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDMyIDMyIiBoZWlnaHQ9IjMycHgiIGlkPSLQodC70L7QuV8xIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMycHgiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxwYXRoIGQ9Ik0yNC4yODUsMTEuMjg0TDE2LDE5LjU3MWwtOC4yODUtOC4yODhjLTAuMzk1LTAuMzk1LTEuMDM0LTAuMzk1LTEuNDI5LDAgIGMtMC4zOTQsMC4zOTUtMC4zOTQsMS4wMzUsMCwxLjQzbDguOTk5LDkuMDAybDAsMGwwLDBjMC4zOTQsMC4zOTUsMS4wMzQsMC4zOTUsMS40MjgsMGw4Ljk5OS05LjAwMiAgYzAuMzk0LTAuMzk1LDAuMzk0LTEuMDM2LDAtMS40MzFDMjUuMzE5LDEwLjg4OSwyNC42NzksMTAuODg5LDI0LjI4NSwxMS4yODR6IiBmaWxsPSIjMTIxMzEzIiBpZD0iRXhwYW5kX01vcmUiLz48Zy8+PGcvPjxnLz48Zy8+PGcvPjxnLz48L3N2Zz4=" />
+        </section>
+        <section>
+          <h3>Temporal Smoothing</h3>
+          <p class="formula">\[\mathrm{smooth}(i)=\frac{\sum_j v_j\,dur_j}{\sum_j dur_j},\quad |onset_j-onset_i|\le window\]</p>
+          <p>Code uses <code>window_qn=4.0</code>.</p>
+        </section>
+        <section>
+          <h3>RGB Multi-Voice Piano Roll</h3>
+          <ul>
+            <li>Each voice has a distinct color channel mix</li>
+            <li>Lower panel: voice texture and register</li>
+            <li>Upper panel: normalized dissonance/roughness curves</li>
+          </ul>
+        </section>
+      </section>
+
+      <section>
+        <section>
+          <h3>Repertoire and Method</h3>
+          <img width="40" height="40" alt="" class="downArrow"
+            src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjwhRE9DVFlQRSBzdmcgIFBVQkxJQyAnLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4nICAnaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkJz48c3ZnIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDMyIDMyIiBoZWlnaHQ9IjMycHgiIGlkPSLQodC70L7QuV8xIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMycHgiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPjxwYXRoIGQ9Ik0yNC4yODUsMTEuMjg0TDE2LDE5LjU3MWwtOC4yODUtOC4yODhjLTAuMzk1LTAuMzk1LTEuMDM0LTAuMzk1LTEuNDI5LDAgIGMtMC4zOTQsMC4zOTUtMC4zOTQsMS4wMzUsMCwxLjQzbDguOTk5LDkuMDAybDAsMGwwLDBjMC4zOTQsMC4zOTUsMS4wMzQsMC4zOTUsMS40MjgsMGw4Ljk5OS05LjAwMiAgYzAuMzk0LTAuMzk1LDAuMzk0LTEuMDM2LDAtMS40MzFDMjUuMzE5LDEwLjg4OSwyNC42NzksMTAuODg5LDI0LjI4NSwxMS4yODR6IiBmaWxsPSIjMTIxMzEzIiBpZD0iRXhwYW5kX01vcmUiLz48Zy8+PGcvPjxnLz48Zy8+PGcvPjxnLz48L3N2Zz4=" />
+        </section>
+        <section>
+          <h3>Comparative Repertoire in the Folder</h3>
+          <ul>
+            <li><code>Lux Aeterna - G.Ligeti.mid</code></li>
+            <li><code>Takemitsu - A Flock Descends into the Pentagonal Garden.mid</code></li>
+            <li><code>bach-fugue-1.mid</code></li>
+          </ul>
+          <p class="small">Use the same parameters and compare stylistic tension profiles.</p>
+        </section>
+        <section>
+          <h3>Limits to Discuss</h3>
+          <ul>
+            <li>Equal temperament and MIDI abstraction</li>
+            <li>Synthetic spectra, not instrument-specific acoustics</li>
+            <li>Quantization can suppress expressive microtiming</li>
+            <li>Dissonance is one dimension of musical tension</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Classroom Tasks</h3>
+          <ol>
+            <li>Change interval weights and compare analyses</li>
+            <li>Test <code>amp_exp</code> values (0.7, 0.88, 1.2)</li>
+            <li>Compare short/long smoothing windows</li>
+            <li>Disable metric weighting and evaluate losses</li>
+          </ol>
+        </section>
+      </section>
+
+      <section>
+        <h3>Key Takeaway</h3>
+        <ul>
+          <li><strong>Symbolic layer:</strong> interval classes</li>
+          <li><strong>Perceptual layer:</strong> roughness</li>
+          <li><strong>Temporal layer:</strong> metric shaping + smoothing</li>
+        </ul>
+        <p>Computation supports listening-driven analytical argumentation.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="dist/reveal.js"></script>
+  <script src="plugin/notes/notes.js"></script>
+  <script src="plugin/markdown/markdown.js"></script>
+  <script src="plugin/highlight/highlight.js"></script>
+  <script src="plugin/math/math.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      touch: true,
+      slideNumber: "h.v",
+      plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealMath.KaTeX]
+    });
+  </script>
+</body>
+
+</html>
